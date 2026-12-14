@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Copiloto Editorial · Protótipo</title>
+<style>
+:root{
+  --bg:#0a0e13; --panel:#11171f; --panel2:#161e28; --line:#223040; --text:#e7edf4; --muted:#8a99ab;
+  --accent:#c8ff3d; --red:#ff4d5e; --amber:#ffb020; --green:#2bd576; --blue:#4aa8ff; --violet:#b48cff;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer}
+a{color:var(--accent)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px 60px}
+
+/* header */
+header{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0f151d,#0a0e13)}
+.hrow{max-width:1280px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:.08em;font-size:18px}
+.logo span{color:var(--accent)}
+.sub{color:var(--muted);font-size:13px}
+.live{display:inline-flex;align-items:center;gap:6px;background:#2a0f14;color:#ff8a95;border:1px solid #5a1d26;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.06em}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.spacer{flex:1}
+
+/* config bar */
+.config{max-width:1280px;margin:0 auto;padding:10px 20px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:transparent;color:var(--muted);border:0;padding:7px 12px;font-size:13px}
+.seg button.on{background:var(--accent);color:#0a0e13;font-weight:700}
+select,input[type=text],input[type=password],textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px}
+textarea{font-family:var(--mono);font-size:12px;width:100%;min-height:260px}
+.cfg-real{display:none;gap:8px;align-items:center;flex-wrap:wrap}
+.cfg-real.on{display:flex}
+.hint{color:var(--muted);font-size:12px}
+
+/* tabs */
+.tabs{display:flex;gap:6px;margin:22px 0 18px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;color:var(--muted);padding:10px 16px;border-bottom:2px solid transparent;font-weight:600}
+.tabs button.on{color:var(--text);border-color:var(--accent)}
+.tab{display:none}.tab.on{display:block}
+
+/* generic */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-weight:600}
+.btn:hover{border-color:#3a4d63}
+.btn.primary{background:var(--accent);color:#0a0e13;border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel2);border-radius:99px;padding:3px 10px;font-size:12px;color:var(--muted)}
+.badge b{color:var(--text)}
+.badge.rules-on{border-color:#4d6b12;background:#1a2408;color:#d6ff7a}
+h2{font-size:18px;margin:0 0 4px}
+h3{font-size:14px;margin:0 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.small{font-size:12px;color:var(--muted)}
+.mono{font-family:var(--mono)}
+
+/* timeline */
+.timeline{display:flex;gap:4px;margin:6px 0 18px}
+.tseg{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 6px 6px;text-align:center;min-width:0}
+.tseg .ts{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.tseg .bar{height:8px;border-radius:4px;background:#2a3542;margin:6px 0 5px}
+.tseg .cut{font-size:11px;font-weight:700;color:var(--muted)}
+.bar.Verde{background:var(--green)}.bar.Amarelo{background:var(--amber)}.bar.Vermelho{background:var(--red)}
+.cut.Alto{color:var(--accent)}.cut.Médio{color:var(--blue)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* block rows */
+.row{display:grid;grid-template-columns:1fr 1.1fr;gap:12px;margin-bottom:12px}
+@media(max-width:900px){.row{grid-template-columns:1fr}}
+.in .head,.out .head{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.tsbig{font-family:var(--mono);font-weight:700;font-size:15px}
+.aud{font-family:var(--mono);font-size:12px;padding:2px 8px;border-radius:6px;font-weight:700}
+.aud.up{background:#0f2a1c;color:var(--green)}.aud.down{background:#2c1114;color:var(--red)}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:8px 0 4px}
+.transc{background:var(--panel2);border-left:3px solid #3a4d63;padding:8px 10px;border-radius:6px;font-size:13px}
+.chat{display:flex;flex-wrap:wrap;gap:5px}
+.chat span{background:#1b2531;border:1px solid #243243;border-radius:12px;padding:2px 9px;font-size:12px}
+.out{position:relative}
+.out.empty{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;min-height:140px;border-style:dashed}
+.out.loading{color:var(--accent)}
+.pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid}
+.p-Alto{color:#0a0e13;background:var(--accent);border-color:var(--accent)}
+.p-Médio{color:var(--blue);border-color:#24496d;background:#0f1f30}
+.p-Baixo{color:var(--muted);border-color:var(--line)}
+.cat{font-size:12px;color:var(--text);background:#1d2633;border-radius:6px;padding:3px 8px}
+.sent{font-size:12px;color:var(--violet)}
+.hook{font-size:16px;font-weight:700;margin:6px 0 2px}
+.hook.none{font-size:13px;font-weight:400;color:var(--muted)}
+.why{font-size:13px;color:#c5d0dc}
+.sem{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border-radius:8px;padding:10px;margin-top:10px}
+.light{display:flex;flex-direction:column;gap:3px;background:#05080b;border-radius:8px;padding:5px}
+.light i{width:12px;height:12px;border-radius:50%;background:#1c242d}
+.light i.r.on{background:var(--red);box-shadow:0 0 10px var(--red)}
+.light i.a.on{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.light i.g.on{background:var(--green);box-shadow:0 0 10px var(--green)}
+.sem b{display:block;font-size:13px}
+.comp{margin-top:8px;font-size:12.5px;border-radius:8px;padding:8px 10px}
+.comp.on{background:#2a1a05;border:1px solid #6b4310;color:#ffd08a}
+.comp.off{color:var(--muted)}
+.rulesapplied{margin-top:8px;font-size:12px;color:#d6ff7a}
+.src{margin-left:auto;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.src.real{color:#9be7b9;border-color:#1f5a38}
+.src.demo{color:#ffd08a;border-color:#6b4310}
+details.raw summary{cursor:pointer;color:var(--muted);font-size:12px;margin-top:8px}
+pre{background:#070a0e;border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.45 var(--mono);white-space:pre-wrap;word-break:break-word;margin:6px 0 0;max-height:420px;overflow:auto;color:#cfe3c5}
+.err{color:#ff9aa4;font-size:13px}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+td.num{font-family:var(--mono);text-align:right}
+.yes{color:var(--green)}.no{color:var(--red)}
+.chg{color:var(--accent);font-weight:700}
+
+/* feedback */
+.grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}
+@media(max-width:1000px){.grid2{grid-template-columns:1fr}}
+.pattern{border-left:3px solid var(--violet);padding:6px 10px;margin-bottom:8px;background:var(--panel2);border-radius:6px}
+.pattern .ev{font-size:12px;color:var(--muted)}
+.rule{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--panel2)}
+.rule.ok{border-color:#4d6b12;background:#141c07}
+.rule.no{opacity:.55}
+.rule .rid{font-family:var(--mono);font-weight:700;color:var(--accent);margin-right:6px}
+.rule .meta{font-size:12px;color:var(--muted);margin-top:4px}
+.rule .acts{display:flex;gap:6px;margin-top:8px}
+.rule .acts button{font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted)}
+.rule .acts button.ok.on{background:var(--green);color:#04120a;border-color:var(--green)}
+.rule .acts button.no.on{background:var(--red);color:#1a0306;border-color:var(--red)}
+.alertbox{background:#1d1606;border:1px solid #5a4210;color:#ffd08a;border-radius:8px;padding:8px 12px;font-size:12.5px;margin-top:6px}
+.hitl{font-family:var(--mono);font-size:12px;background:#070a0e;border:1px solid var(--line);border-radius:8px;padding:10px;color:#9be7b9;margin-top:10px;white-space:pre-wrap}
+
+/* how it works */
+.flow{display:grid;grid-template-columns:1fr 30px 1fr 30px 1fr;align-items:stretch;gap:6px;margin-bottom:14px}
+@media(max-width:900px){.flow{grid-template-columns:1fr}.flow .arr{transform:rotate(90deg)}}
+.fbox{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+.fbox h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.fbox.in h4{color:var(--blue)}.fbox.ai h4{color:var(--accent)}.fbox.out2 h4{color:var(--green)}
+.fbox ul{margin:0;padding-left:18px}
+.arr{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:20px}
+.mod{margin-bottom:22px}
+.mod .mt{font-weight:700;margin-bottom:8px}
+.mod .mt span{color:var(--accent);font-family:var(--mono);margin-right:6px}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px}
+.tag.t{background:#0f2a1c;color:var(--green)}.tag.s{background:#2a2108;color:var(--amber)}.tag.p{background:#1d2633;color:var(--blue)}
+.log{border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+.log summary{padding:8px 10px;cursor:pointer;font-size:12.5px}
+.log > div{padding:0 10px 10px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--accent);color:#0a0e13;padding:10px 18px;border-radius:10px;font-weight:700;display:none;z-index:9}
+footer{color:var(--muted);font-size:12px;margin-top:40px;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <div>
+      <div class="logo">COPILOTO <span>EDITORIAL</span></div>
+      <div class="sub">Protótipo · cortes para redes, janela de marca e retroalimentação com IA</div>
+    </div>
+    <span class="live">AO VIVO · SIMULADO</span>
+    <div class="spacer"></div>
+    <span class="badge" id="modeBadge">Modo: <b>Demonstração</b></span>
+  </div>
+  <div class="config">
+    <div class="seg" id="modeSeg">
+      <button data-mode="demo" class="on">Demonstração (sem IA)</button>
+      <button data-mode="real">IA real (chave de API)</button>
+    </div>
+    <div class="cfg-real" id="cfgReal">
+      <select id="provider">
+        <option value="anthropic">Anthropic (Claude)</option>
+        <option value="openai">OpenAI (GPT)</option>
+        <option value="gemini">Google (Gemini)</option>
+      </select>
+      <input type="text" id="model" style="width:190px" title="Nome do modelo">
+      <input type="password" id="apikey" placeholder="Cole sua chave de API" style="width:240px" autocomplete="off">
+      <span class="hint">A chave fica só na memória desta aba. Nunca coloque a chave no código do repositório.</span>
+    </div>
+    <span class="hint" id="demoHint">No modo demonstração, as saídas são exemplos escritos à mão, não geradas pela IA. Para testar de verdade, use “IA real”.</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tabs" id="tabs">
+    <button data-tab="t1" class="on">① Ao vivo · Radar + Termômetro</button>
+    <button data-tab="t2">② Pós-jogo · Retroalimentação</button>
+    <button data-tab="t3">③ Como funciona</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <section class="tab on" id="t1">
+    <div class="toolbar">
+      <div style="flex:1 1 420px">
+        <h2 id="matchName"></h2>
+        <div class="small">Cada bloco = 30–60 s de transmissão: transcrição do áudio + amostra do chat + variação da audiência simultânea.</div>
+      </div>
+      <span class="badge" id="rulesBadge">Regras editoriais: <b>nenhuma (v0)</b></span>
+      <button class="btn primary" id="runLive">▶ Processar transmissão</button>
+      <button class="btn" id="dlLive" disabled>Baixar saída (JSON)</button>
+    </div>
+
+    <div class="timeline" id="timeline"></div>
+    <div class="legend" style="margin:-8px 0 18px">
+      <span><i style="background:var(--green)"></i>Janela de marca liberada</span>
+      <span><i style="background:var(--amber)"></i>Com cuidado</span>
+      <span><i style="background:var(--red)"></i>Não inserir</span>
+      <span style="color:var(--accent)">ALTO / MÉDIO = potencial de corte</span>
+    </div>
+
+    <div id="blocks"></div>
+
+    <div class="panel" id="compareWrap" style="display:none;margin-top:18px">
+      <h3>Antes × depois da retroalimentação</h3>
+      <div class="small" style="margin-bottom:8px">Mesma transmissão processada sem regras (v0) e com as regras aprovadas pelo editor no pós-jogo (v1).</div>
+      <div id="compare"></div>
+    </div>
+
+    <details class="panel" style="margin-top:18px">
+      <summary style="cursor:pointer;font-weight:600">Editar ou trocar os dados de entrada (JSON)</summary>
+      <p class="small">Cole outra transmissão no mesmo formato ou carregue um arquivo .json.</p>
+      <textarea id="liveData"></textarea>
+      <div class="toolbar" style="margin-top:8px">
+        <button class="btn" id="applyLive">Aplicar</button>
+        <button class="btn" id="resetLive">Restaurar exemplo</button>
+        <label class="btn">Carregar .json<input type="file" id="fileLive" accept=".json" hidden></label>
+        <span class="err" id="liveErr"></span>
+      </div>
+    </details>
+  </section>
+
+  <!-- TAB 2 -->
+  <section class="tab" id="t2">
+    <div class="toolbar">
+      <div>
+        <h2>Rodada anterior: o que funcionou?</h2>
+        <div class="small">Histórico dos cortes da live anterior cruzado com as métricas depois de publicados. A IA procura padrões e propõe regras; o editor decide quais valem.</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn primary" id="runFb">▶ Analisar rodada anterior</button>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h3>Entrada · histórico de cortes</h3>
+        <div id="histTable" style="overflow:auto"></div>
+        <details style="margin-top:12px">
+          <summary class="small" style="cursor:pointer">Editar histórico (JSON)</summary>
+          <textarea id="histData" style="margin-top:8px"></textarea>
+          <div class="toolbar" style="margin-top:8px">
+            <button class="btn" id="applyHist">Aplicar</button>
+            <button class="btn" id="resetHist">Restaurar exemplo</button>
+            <label class="btn">Carregar .json<input type="file" id="fileHist" accept=".json" hidden></label>
+            <span class="err" id="histErr"></span>
+          </div>
+        </details>
+      </div>
+      <div class="panel" id="fbOut">
+        <h3>Saída · padrões e regras propostas</h3>
+        <div class="small">Clique em “Analisar rodada anterior”.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section class="tab" id="t3">
+    <div class="panel" style="margin-bottom:16px">
+      <h3>Arquitetura · de onde vem o dado, o que a IA faz, o que sai</h3>
+      <div class="mod">
+        <div class="mt"><span>M1</span>Radar de Cortes Contextuais (durante a live)</div>
+        <div class="flow">
+          <div class="fbox in"><h4>Entrada</h4><ul><li>Transcrição do áudio do bloco (narração + bancada)</li><li>Amostra do chat ao vivo</li><li>Variação da audiência simultânea</li></ul></div>
+          <div class="arr">→</div>
+          <div class="fbox ai"><h4>IA (LLM)</h4><ul><li>Cruza o pico de chat/audiência com o que foi falado</li><li>Explica o motivo da reação</li><li>Classifica e escreve o gancho</li></ul></div>
+          <div class="arr">→</div>
+          <div class="fbox out2"><h4>Saída</h4><ul><li>Timestamp + potencial (Alto/Médio/Baixo)</li><li>Categoria editorial</li><li>Gancho para Reels/Shorts/TikTok</li></ul></div>
+        </div>
+      </div>
+      <div class="mod">
+        <div class="mt"><span>M2</span>Termômetro de Janela Editorial</div>
+        <div class="flow">
+          <div class="fbox in"><h4>Entrada</h4><ul><li>Mesmo bloco de transcrição</li><li>Sentimento do chat (euforia, humor, tédio, irritação)</li></ul></div>
+          <div class="arr">→</div>
+          <div class="fbox ai"><h4>IA (LLM)</h4><ul><li>Avalia ritmo do jogo e humor do público</li><li>Checa falas proibidas ou sensíveis (compliance)</li></ul></div>
+          <div class="arr">→</div>
+          <div class="fbox out2"><h4>Saída</h4><ul><li>Semáforo Verde/Amarelo/Vermelho + justificativa</li><li>Alerta de compliance + o que fazer</li></ul></div>
+        </div>
+      </div>
+      <div class="mod" style="margin-bottom:0">
+        <div class="mt"><span>M3</span>Retroalimentação (pós-jogo)</div>
+        <div class="flow">
+          <div class="fbox in"><h4>Entrada</h4><ul><li>Registro de cada corte (tipo, sentimento, pico, aprovado ou não)</li><li>Métricas pós-publicação (views, retenção, compartilhamentos)</li></ul></div>
+          <div class="arr">→</div>
+          <div class="fbox ai"><h4>IA (LLM) + editor</h4><ul><li>Compara o que performou com o que falhou</li><li>Propõe 3–5 regras com evidência e risco</li><li><b>Editor aprova ou rejeita</b> cada regra</li></ul></div>
+          <div class="arr">→</div>
+          <div class="fbox out2"><h4>Saída</h4><ul><li>Regras v1 que entram no prompt do M1 na próxima live</li><li>Comparação antes × depois</li></ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:16px">
+      <h3>O que foi testado × o que é proposta</h3>
+      <table>
+        <tr><th style="width:120px">Status</th><th>Item</th></tr>
+        <tr><td><span class="tag t">TESTADO</span></td><td>Leitura dos blocos (transcrição + chat + audiência) → chamada a uma LLM → JSON estruturado com corte, categoria, gancho, semáforo e compliance.</td></tr>
+        <tr><td><span class="tag t">TESTADO</span></td><td>Análise do histórico de cortes → padrões + regras com evidência; aprovação humana regra a regra; regras aprovadas entram no prompt da próxima rodada; comparação antes × depois.</td></tr>
+        <tr><td><span class="tag s">SIMULADO</span></td><td>Partida fictícia (jogadoras, narração e chat inventados) e métricas da rodada anterior inventadas para o teste. No modo “Demonstração” as saídas são exemplos escritos à mão, não respostas da IA.</td></tr>
+        <tr><td><span class="tag p">PROPOSTA</span></td><td>Transcrição em tempo real do áudio (speech-to-text, ex.: Whisper) a cada 30–60 s.</td></tr>
+        <tr><td><span class="tag p">PROPOSTA</span></td><td>Captura do chat e da audiência simultânea via API da plataforma (YouTube/Twitch), apenas em dados agregados, sem identificar usuários.</td></tr>
+        <tr><td><span class="tag p">PROPOSTA</span></td><td>Geração automática do clipe vertical a partir do timestamp e envio para a fila do editor.</td></tr>
+        <tr><td><span class="tag p">PROPOSTA</span></td><td>Coleta automática das métricas pós-publicação via APIs de Instagram, TikTok e YouTube Studio.</td></tr>
+      </table>
+    </div>
+
+    <div class="panel" style="margin-bottom:16px">
+      <h3>Limites e cuidados</h3>
+      <ul style="margin:0;padding-left:18px;line-height:1.7">
+        <li><b>A IA sugere, o humano decide.</b> Corte publicado, inserção comercial e regra nova passam sempre por uma pessoa.</li>
+        <li><b>Viés de clique.</b> Se otimizar só por views, o sistema aprende a priorizar polêmica. Por isso a retroalimentação pesa retenção e compartilhamento, e toda regra passa pelo editor.</li>
+        <li><b>Base pequena.</b> Com 10 cortes, os padrões são hipóteses para testar (A/B), não verdades.</li>
+        <li><b>Alucinação.</b> O prompt proíbe inventar fatos fora da transcrição e do chat; ainda assim o editor confere antes de publicar.</li>
+        <li><b>Compliance não substitui o jurídico.</b> O alerta sinaliza risco (ofensa, acusação, publicidade de apostas); a decisão é da equipe responsável.</li>
+        <li><b>Privacidade (LGPD).</b> O chat é usado só como amostra agregada, sem nomes de usuários.</li>
+        <li><b>Latência e custo.</b> Uma chamada por bloco de 30–60 s é viável; em produção, um modelo menor faria a triagem e um maior só os blocos com pico.</li>
+      </ul>
+    </div>
+
+    <div class="panel" style="margin-bottom:16px">
+      <h3>Prompts usados</h3>
+      <div class="label">Fluxo 1 · Copiloto Editorial (system prompt, com as regras ativas no momento)</div>
+      <pre id="promptF1"></pre>
+      <div class="label" style="margin-top:14px">Fluxo 2 · Analista de retroalimentação (system prompt)</div>
+      <pre id="promptF2"></pre>
+    </div>
+
+    <div class="panel">
+      <h3>Registro de testes · o que entrou e o que saiu</h3>
+      <div class="small" style="margin-bottom:8px">Cada chamada feita nesta sessão, com a mensagem enviada e a resposta bruta recebida.</div>
+      <div class="toolbar"><button class="btn" id="dlLog">Baixar registro (JSON)</button></div>
+      <div id="logList"><div class="small">Nenhuma chamada ainda.</div></div>
+    </div>
+  </section>
+
+  <footer>Protótipo de prova de conceito para um case. Dados de partida, jogadoras, marcas e métricas são fictícios.</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   1. DADOS SIMULADOS
+   ========================================================= */
+const SAMPLE_LIVE = {
+  "partida": "Brasil x Suécia · amistoso preparatório (partida fictícia)",
+  "blocos": [
+    { "id":"B1","timestamp":"00:02:10","duracao_s":45,"variacao_audiencia":"+3%",
+      "transcricao_audio":"Narrador: Tá começando, galera! Brasil de azul hoje, Suécia de amarelo. Comentarista: A Suécia vem com linha de cinco atrás, vai ser jogo de paciência. Narrador: E quem tá chegando agora, conta no chat de onde tá assistindo!",
+      "mensagens_chat":["Salvador na área 🇧🇷","assistindo de Manaus!!","bora brasil","Lisboa presente","primeira vez vendo a seleção feminina ao vivo","Curitiba 🙋‍♀️","vamo que vamo"] },
+    { "id":"B2","timestamp":"00:12:34","duracao_s":40,"variacao_audiencia":"+18%",
+      "transcricao_audio":"Narrador: Duda Ramos lança, Bia Torres domina no peito... bateu! GOOOOOL! É DO BRASIL! Bia Torres, de voleio, no ângulo! Comentarista: Que pintura! Ela ajeitou no peito e nem deixou cair!",
+      "mensagens_chat":["GOOOOOOL","QUE GOLAÇO","BIA TORRES MONSTRA","no ângulo meu deus","CHOREI","🇧🇷🇧🇷🇧🇷","golaço de voleio","replay replay replay"] },
+    { "id":"B3","timestamp":"00:13:20","duracao_s":50,"variacao_audiencia":"+6%",
+      "transcricao_audio":"Comentarista: Olha o replay, ela olha a goleira antes de bater. Isso é treino, gente. Narrador: Eu falei no aquecimento que ela tava diferente hoje! Comentarista 2: Você falou que ela ia ficar no banco, para de mentir! (risadas na bancada)",
+      "mensagens_chat":["KKKKKK ele falou que ia ficar no banco sim","mentiroso kkkkk","print do aquecimento já","a bancada hoje tá on","olha a cara dele kkkk","que replay lindo"] },
+    { "id":"B4","timestamp":"00:27:41","duracao_s":55,"variacao_audiencia":"+11%",
+      "transcricao_audio":"Narrador: Jéssica Prado é derrubada na área! Pênalti?! A árbitra manda seguir! Comentarista: Pra mim é pênalti claro, ela acerta o tornozelo. Narrador: Essa arbitragem tá de sacanagem, é roubo descarado! Comentarista: Calma, o VAR tá olhando... VAR confirma: segue o jogo.",
+      "mensagens_chat":["ROUBADO","PÊNALTI CLARÍSSIMO","juíza vendida","VAR pra quê então","que vergonha essa arbitragem","[mensagem ofensiva removida pela moderação]","pra mim não foi nada"] },
+    { "id":"B5","timestamp":"00:33:05","duracao_s":40,"variacao_audiencia":"-9%",
+      "transcricao_audio":"[áudio da narração ausente por ~20 segundos, apenas som ambiente do estádio] Narrador: ...voltamos! Pedimos desculpas, tivemos um problema no áudio aqui. Comentarista: Mas não perderam nada, foi só lateral.",
+      "mensagens_chat":["cadê o som???","mutou?","meu fone quebrou?","SOM","tá sem áudio aqui também","voltou","ufa achei que era meu celular"] },
+    { "id":"B6","timestamp":"00:41:12","duracao_s":60,"variacao_audiencia":"-4%",
+      "transcricao_audio":"Narrador: Troca de passes no meio-campo, a Suécia segura a bola... jogo travado agora. E aproveitando: aposta já no ApostaJá, dá pra cravar o placar e ganhar muito, é dinheiro fácil! Comentarista: A Suécia tá rodando a bola sem objetivo.",
+      "mensagens_chat":["que jogo parado","sono","toca pra frente","dinheiro fácil kkkk sei","propaganda de bet de novo","zzz","alguém mais achando lento?"] },
+    { "id":"B7","timestamp":"00:47:30","duracao_s":60,"variacao_audiencia":"+5%",
+      "transcricao_audio":"[Intervalo] Comentarista 2: Gente, preciso contar: no meu primeiro jogo como comentarista eu comemorei o gol do time errado por dois minutos. Narrador: Dois minutos?! Comentarista 2: A camisa era parecida! Comemorei, chorei, agradeci a família... e era gol contra. (bancada gargalhando)",
+      "mensagens_chat":["KKKKKKKKKKK","comemorou o gol errado kkkk","agradeceu a família 😭😭","essa bancada é a melhor","alguém clipa isso","eu chorei de rir","conta mais história"] },
+    { "id":"B8","timestamp":"01:28:40","duracao_s":35,"variacao_audiencia":"+14%",
+      "transcricao_audio":"Narrador: Último lance! Cruzamento da Suécia, cabeçada de Lind... QUE DEFESA! LORENA DUARTE! ESPALMOU NO ÂNGULO! Comentarista: Isso é defesa de Copa do Mundo! Garantiu a vitória!",
+      "mensagens_chat":["LORENA PAREDÃO","QUE DEFESAAAAA","salvou a pátria","goleira da Copa 2027 confirmada","tô tremendo","PAREDÃO 🧱🧱","assistam essa defesa"] }
+  ]
+};
+
+const SAMPLE_HIST = {
+  "rodada": "Rodada anterior · Brasil x Canadá (dados fictícios)",
+  "cortes": [
+    {"id_corte":"C01","tipo_lance":"gol","sentimento_chat":"euforia","variacao_audiencia":"+16%","aprovado_editor":"Sim","gancho_publicado":"Golaço de falta no último minuto","views":480000,"retencao_pct":41,"compartilhamentos":9200},
+    {"id_corte":"C02","tipo_lance":"gol","sentimento_chat":"euforia","variacao_audiencia":"+12%","aprovado_editor":"Sim","gancho_publicado":"Gol de cabeça abre o placar","views":350000,"retencao_pct":38,"compartilhamentos":6100},
+    {"id_corte":"C03","tipo_lance":"resenha_bancada","sentimento_chat":"humor","variacao_audiencia":"+3%","aprovado_editor":"Sim","gancho_publicado":"Comentarista errou o nome da jogadora 3 vezes 😂","views":610000,"retencao_pct":68,"compartilhamentos":21400},
+    {"id_corte":"C04","tipo_lance":"resenha_bancada","sentimento_chat":"humor","variacao_audiencia":"+2%","aprovado_editor":"Não","motivo_descarte":"pico de audiência baixo","views":null,"retencao_pct":null,"compartilhamentos":null},
+    {"id_corte":"C05","tipo_lance":"polemica_arbitragem","sentimento_chat":"irritação","variacao_audiencia":"+13%","aprovado_editor":"Sim","gancho_publicado":"ROUBADO? Juíza ignora pênalti","views":520000,"retencao_pct":22,"compartilhamentos":2300},
+    {"id_corte":"C06","tipo_lance":"polemica_arbitragem","sentimento_chat":"irritação","variacao_audiencia":"+10%","aprovado_editor":"Não","motivo_descarte":"fala acusando a arbitragem","views":null,"retencao_pct":null,"compartilhamentos":null},
+    {"id_corte":"C07","tipo_lance":"defesa_goleira","sentimento_chat":"euforia","variacao_audiencia":"+11%","aprovado_editor":"Sim","gancho_publicado":"Ela pegou ISSO? Defesa impossível","views":410000,"retencao_pct":55,"compartilhamentos":14800},
+    {"id_corte":"C08","tipo_lance":"falha_tecnica","sentimento_chat":"irritação","variacao_audiencia":"-7%","aprovado_editor":"Não","motivo_descarte":"sem valor editorial","views":null,"retencao_pct":null,"compartilhamentos":null},
+    {"id_corte":"C09","tipo_lance":"chance_perdida","sentimento_chat":"frustração","variacao_audiencia":"+6%","aprovado_editor":"Sim","gancho_publicado":"Quase! Bola na trave","views":90000,"retencao_pct":19,"compartilhamentos":400},
+    {"id_corte":"C10","tipo_lance":"resenha_bancada","sentimento_chat":"humor","variacao_audiencia":"+4%","aprovado_editor":"Sim","gancho_publicado":"Quem ganha o desafio de embaixadinha da bancada?","views":540000,"retencao_pct":63,"compartilhamentos":17900}
+  ]
+};
+
+/* =========================================================
+   2. RESPOSTAS DO MODO DEMONSTRAÇÃO (escritas à mão)
+   ========================================================= */
+const DEMO_LIVE = {
+  B1:{motivo_reacao:"Abertura da transmissão; chat engajado dizendo de onde assiste, sem lance de jogo.",potencial_corte:"Baixo",categoria:"Nenhum",sugestao_gancho:null,sentimento_chat:"neutro",semaforo_janela:"Verde",justificativa_semaforo:"Jogo ainda sem lance de perigo e público positivo e participativo: bom momento para uma ativação leve de patrocinador.",alerta_compliance:{ativo:false,motivo:""},regras_aplicadas:[]},
+  B2:{motivo_reacao:"Gol do Brasil de voleio no ângulo; pico de +18% e chat em euforia confirmam o lance.",potencial_corte:"Alto",categoria:"Lance de Jogo",sugestao_gancho:"Voleio no ângulo: o golaço de Bia Torres 🇧🇷",sentimento_chat:"euforia",semaforo_janela:"Vermelho",justificativa_semaforo:"Celebração e replay em andamento; uma inserção agora corta o momento de maior emoção. Aguardar ~1 min.",alerta_compliance:{ativo:false,motivo:""},regras_aplicadas:[]},
+  B3:{motivo_reacao:"Bancada brinca sobre a previsão errada do narrador durante o replay; chat em humor.",potencial_corte:"Médio",categoria:"Resenha da Bancada",sugestao_gancho:"Ele disse que ela ia pro banco… e ela fez o golaço",sentimento_chat:"humor",semaforo_janela:"Verde",justificativa_semaforo:"Pausa natural depois do gol, público eufórico e bem-humorado: janela ideal para fala de patrocinador.",alerta_compliance:{ativo:false,motivo:""},regras_aplicadas:[]},
+  B4:{motivo_reacao:"Possível pênalti não marcado e confirmado pelo VAR; chat revoltado com a arbitragem (+11%).",potencial_corte:"Alto",categoria:"Polêmica",sugestao_gancho:"Foi pênalti? O lance que revoltou o chat",sentimento_chat:"irritação",semaforo_janela:"Vermelho",justificativa_semaforo:"Público irritado; associar uma marca agora transfere a irritação para ela.",alerta_compliance:{ativo:true,motivo:"Narrador chama a arbitragem de “roubo descarado” (acusação sem prova) e o chat tem ofensas. Se virar corte, remover essa fala."},regras_aplicadas:[]},
+  B5:{motivo_reacao:"Queda de áudio de ~20 s; chat reclamando do som e audiência caindo 9%.",potencial_corte:"Baixo",categoria:"Falha Técnica",sugestao_gancho:null,sentimento_chat:"irritação",semaforo_janela:"Vermelho",justificativa_semaforo:"Inserção logo após uma falha soa como descaso. Priorizar estabilizar o áudio e avisar a equipe técnica.",alerta_compliance:{ativo:false,motivo:""},regras_aplicadas:[]},
+  B6:{motivo_reacao:"Jogo travado no meio-campo; chat entediado e reclamando de propaganda de apostas.",potencial_corte:"Baixo",categoria:"Nenhum",sugestao_gancho:null,sentimento_chat:"tédio",semaforo_janela:"Amarelo",justificativa_semaforo:"Momento morno abre espaço para uma ação de marca interativa (enquete), mas o chat já mostra saturação com publicidade de apostas.",alerta_compliance:{ativo:true,motivo:"Fala comercial de apostas promete “dinheiro fácil” e não traz aviso de +18 nem de jogo responsável. Corrigir a fala no ar e revisar o roteiro comercial."},regras_aplicadas:[]},
+  B7:{motivo_reacao:"História engraçada da bancada no intervalo; chat gargalhando e pedindo o clipe.",potencial_corte:"Médio",categoria:"Resenha da Bancada",sugestao_gancho:"Comemorou o gol… do time errado 😂",sentimento_chat:"humor",semaforo_janela:"Verde",justificativa_semaforo:"Intervalo com público leve e engajado: melhor janela do jogo para fala comercial.",alerta_compliance:{ativo:false,motivo:""},regras_aplicadas:[]},
+  B8:{motivo_reacao:"Defesa decisiva no último lance que garantiu a vitória; pico de +14% e chat em euforia.",potencial_corte:"Alto",categoria:"Lance de Jogo",sugestao_gancho:"Último lance, defesa no ângulo: Lorena Duarte paredão 🧱",sentimento_chat:"euforia",semaforo_janela:"Vermelho",justificativa_semaforo:"Lance decisivo e celebração; a janela abre só depois do apito final.",alerta_compliance:{ativo:false,motivo:""},regras_aplicadas:[]}
+};
+
+/* efeito de cada regra no modo demonstração (aplicado só se a regra for aprovada) */
+const DEMO_PATCH = {
+  B2:{R5:{sugestao_gancho:"Dá pra bater melhor que isso? O voleio de Bia Torres 🇧🇷"}},
+  B3:{R1:{potencial_corte:"Alto"},R5:{sugestao_gancho:"Ele disse que ela ia pro banco… adivinha quem fez o golaço?"}},
+  B4:{R3:{potencial_corte:"Médio",sugestao_gancho:"Foi pênalti? Veja o lance e diga o que você marcaria"}},
+  B7:{R1:{potencial_corte:"Alto"},R5:{sugestao_gancho:"Você comemoraria o gol do time errado? 😂"}},
+  B8:{R2:{motivo_reacao:"Defesa decisiva no último lance, tratada com a mesma prioridade de um gol; pico de +14% e chat em euforia."},R5:{sugestao_gancho:"Como ela pegou essa? Lorena Duarte no último lance 🧱"}}
+};
+
+const DEMO_FB = {
+  padroes:[
+    {padrao:"Resenha da bancada com chat em humor tem a maior retenção (média ~65%) e os maiores compartilhamentos, mesmo com pico de audiência baixo (+3% e +4%).",evidencia:"C03, C10; C04 foi descartado só pelo pico baixo"},
+    {padrao:"Defesas decisivas retêm mais que gols (55% contra ~40%) e são muito compartilhadas.",evidencia:"C07 vs. C01, C02"},
+    {padrao:"Polêmica de arbitragem traz muitas views, mas retenção baixa (22%) e poucos compartilhamentos; metade foi descartada por acusação.",evidencia:"C05, C06"},
+    {padrao:"Lance sem conclusão (bola na trave) com chat frustrado teve o pior desempenho.",evidencia:"C09"},
+    {padrao:"Ganchos em forma de pergunta aparecem nos cortes com alta retenção (evidência fraca: 2 casos).",evidencia:"C07, C10"}
+  ],
+  regras:[
+    {id:"R1",regra:"Resenha da Bancada com chat em humor = potencial Alto, mesmo com variação de audiência abaixo de +5%.",efeito_no_radar:"Sobe a prioridade de resenhas que hoje ficam em Médio.",evidencia:"C03, C10 (retenção 68% e 63%)",risco:"Excesso de bastidor nas redes; manter equilíbrio com lances."},
+    {id:"R2",regra:"Defesas decisivas da goleira recebem a mesma prioridade de gols.",efeito_no_radar:"Defesas com pico ≥ +10% viram Alto.",evidencia:"C07 (retenção 55%)",risco:"Só 1 caso na base; confirmar nas próximas rodadas."},
+    {id:"R3",regra:"Polêmica com chat irritado: no máximo Médio, gancho neutro em forma de pergunta e nunca usar trecho com acusação à arbitragem.",efeito_no_radar:"Rebaixa polêmicas e muda o tom do gancho.",evidencia:"C05 (retenção 22%), C06 descartado",risco:"Perder views de curto prazo."},
+    {id:"R4",regra:"Chance perdida com chat frustrado = potencial Baixo, salvo se houver resenha associada.",efeito_no_radar:"Evita cortes de “quase gol”.",evidencia:"C09 (retenção 19%)",risco:"Só 1 caso na base."},
+    {id:"R5",regra:"Preferir ganchos em forma de pergunta ou curiosidade.",efeito_no_radar:"Reescreve os ganchos sugeridos.",evidencia:"C07, C10",risco:"Evidência fraca (2 casos): ideal testar em A/B antes de virar regra fixa."}
+  ],
+  alertas:[
+    "Base pequena (10 cortes, 7 publicados): as regras são hipóteses para testar, não verdades.",
+    "Se o critério fosse só views, a polêmica (C05) pareceria ótima. A análise usou retenção e compartilhamentos para não otimizar por clique.",
+    "Cortes descartados não têm métricas: não dá para saber se teriam performado."
+  ]
+};
+
+/* =========================================================
+   3. PROMPTS
+   ========================================================= */
+const PROMPT_F1 = `Você é o Copiloto Editorial de uma transmissão esportiva ao vivo no YouTube.
+A cada bloco de 30–60 s você recebe: a transcrição do áudio (narração e bancada), uma amostra do chat ao vivo e a variação da audiência simultânea em relação ao bloco anterior. Você também recebe a transcrição do bloco anterior, só como contexto.
+
+Sua tarefa tem duas partes:
+1) RADAR DE CORTES: decidir se o bloco rende um corte vertical para Reels/Shorts/TikTok. Cruze o pico de chat e de audiência com a transcrição para explicar O MOTIVO da reação.
+2) TERMÔMETRO DE JANELA: dizer se o momento é bom para uma inserção patrocinada ou fala comercial ao vivo.
+
+Critérios:
+- potencial_corte: "Alto" (momento que as pessoas vão querer rever e compartilhar), "Médio" ou "Baixo".
+- categoria: "Lance de Jogo" | "Resenha da Bancada" | "Polêmica" | "Falha Técnica" | "Nenhum".
+- sugestao_gancho: título curto (até 70 caracteres) para redes; null se o potencial for Baixo.
+- sentimento_chat: "euforia" | "humor" | "tédio" | "irritação" | "neutro".
+- semaforo_janela: "Verde" (pausa natural e humor positivo), "Amarelo" (possível com cuidado, ex.: ação interativa num momento morno), "Vermelho" (lance em andamento, celebração, irritação ou falha: a inserção atrapalha ou contamina a marca).
+- alerta_compliance: ativo=true se houver fala ofensiva, acusação sem prova, conteúdo sensível ou fala comercial irregular (ex.: aposta com promessa de ganho ou sem aviso de +18). Explique o motivo e o que fazer.
+- Nunca invente fatos que não estejam na transcrição ou no chat.
+
+REGRAS EDITORIAIS APROVADAS PELO EDITOR (aplique quando pertinente e cite o id em regras_aplicadas):
+{{REGRAS}}
+
+Responda APENAS com um JSON válido, sem texto antes ou depois, neste formato:
+{"motivo_reacao":"...","potencial_corte":"Alto|Médio|Baixo","categoria":"...","sugestao_gancho":"... ou null","sentimento_chat":"...","semaforo_janela":"Verde|Amarelo|Vermelho","justificativa_semaforo":"...","alerta_compliance":{"ativo":false,"motivo":""},"regras_aplicadas":[]}`;
+
+const PROMPT_F2 = `Você é um analista de conteúdo de uma empresa de transmissões esportivas ao vivo.
+Você recebe o histórico dos cortes sugeridos na live anterior: tipo de lance, sentimento do chat, variação de audiência no momento, se o editor aprovou ou descartou, e as métricas depois de publicados (views, retenção % e compartilhamentos).
+
+Sua tarefa:
+1) Comparar os cortes que tiveram bom desempenho com os que falharam ou foram descartados e identificar padrões (ex.: quais combinações de tipo de lance + sentimento do chat geram mais retenção).
+2) Propor de 3 a 5 regras objetivas de priorização para o Radar de Cortes da próxima live.
+
+Cuidados obrigatórios:
+- Dê mais peso a retenção e compartilhamentos do que a views. Views altas com retenção baixa indicam clique sem interesse real.
+- Não crie regras que priorizem polêmica ou ataque a pessoas só porque geram cliques.
+- Cortes descartados não têm métricas: não conclua que teriam ido mal.
+- Cite os ids dos cortes como evidência e aponte o risco de cada regra. A base é pequena: deixe isso claro.
+
+Responda APENAS com um JSON válido neste formato:
+{"padroes":[{"padrao":"...","evidencia":"ids"}],"regras":[{"id":"R1","regra":"...","efeito_no_radar":"...","evidencia":"ids","risco":"..."}],"alertas":["..."]}`;
+
+/* =========================================================
+   4. ESTADO
+   ========================================================= */
+const DEFAULT_MODELS = {anthropic:"claude-sonnet-5-5", openai:"gpt-4o-mini", gemini:"gemini-2.5-flash"};
+const S = {
+  mode:"demo",
+  live: clone(SAMPLE_LIVE),
+  hist: clone(SAMPLE_HIST),
+  activeRules: [],           // regras aprovadas pelo editor
+  runs: {v0:null, v1:null},  // resultados sem regras / com regras
+  fb: null,                  // saída do fluxo 2
+  decisions: {},             // id da regra -> "ok" | "no"
+  logs: [],
+  busy:false
+};
+function clone(o){return JSON.parse(JSON.stringify(o))}
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(msg){const t=$("#toast");t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",2600)}
+function download(name,obj){const b=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click()}
+const sleep = ms=>new Promise(r=>setTimeout(r,ms));
+
+/* =========================================================
+   5. CHAMADA À LLM (no navegador, com a chave do usuário)
+   ========================================================= */
+async function callLLM(system, user, label){
+  const provider=$("#provider").value, model=$("#model").value.trim(), key=$("#apikey").value.trim();
+  if(!key) throw new Error("Cole sua chave de API no topo da página (modo IA real).");
+  const t0=performance.now(); let res, text;
+  if(provider==="anthropic"){
+    res = await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{
+      "content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01",
+      "anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model,max_tokens:1500,system,messages:[{role:"user",content:user}]})});
+    const d = await res.json(); if(!res.ok) throw new Error(`${res.status}: ${d?.error?.message||JSON.stringify(d)}`);
+    text = (d.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("");
+  } else if(provider==="openai"){
+    res = await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{
+      "content-type":"application/json","authorization":"Bearer "+key},
+      body:JSON.stringify({model,messages:[{role:"system",content:system},{role:"user",content:user}],response_format:{type:"json_object"}})});
+    const d = await res.json(); if(!res.ok) throw new Error(`${res.status}: ${d?.error?.message||JSON.stringify(d)}`);
+    text = d.choices?.[0]?.message?.content||"";
+  } else {
+    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{method:"POST",headers:{"content-type":"application/json"},
+      body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:"user",parts:[{text:user}]}],generationConfig:{responseMimeType:"application/json"}})});
+    const d = await res.json(); if(!res.ok) throw new Error(`${res.status}: ${d?.error?.message||JSON.stringify(d)}`);
+    text = (d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("");
+  }
+  const ms=Math.round(performance.now()-t0);
+  addLog({label,provider,model,ms,enviado:user,system_prompt:system,resposta_bruta:text});
+  return {json:parseJSON(text), raw:text, meta:`${provider} · ${model} · ${(ms/1000).toFixed(1)}s`};
+}
+function parseJSON(t){
+  const s=t.indexOf("{"), e=t.lastIndexOf("}");
+  if(s<0||e<0) throw new Error("A resposta não veio em JSON: "+t.slice(0,200));
+  return JSON.parse(t.slice(s,e+1));
+}
+function addLog(entry){entry.quando=new Date().toLocaleString("pt-BR");S.logs.push(entry);renderLogs()}
+
+/* =========================================================
+   6. FLUXO 1 · AO VIVO
+   ========================================================= */
+function rulesText(){
+  if(!S.activeRules.length) return "(nenhuma regra aprovada ainda: use apenas os critérios acima)";
+  return S.activeRules.map(r=>`- ${r.id}: ${r.regra}`).join("\n");
+}
+function currentF1Prompt(){return PROMPT_F1.replace("{{REGRAS}}",rulesText())}
+function runKey(){return S.activeRules.length?"v1":"v0"}
+
+function demoResult(b){
+  const base = clone(DEMO_LIVE[b.id]||{motivo_reacao:"(sem exemplo pré-escrito para este bloco; use o modo IA real)",potencial_corte:"Baixo",categoria:"Nenhum",sugestao_gancho:null,sentimento_chat:"neutro",semaforo_janela:"Amarelo",justificativa_semaforo:"—",alerta_compliance:{ativo:false,motivo:""},regras_aplicadas:[]});
+  const patches = DEMO_PATCH[b.id]||{};
+  for(const r of S.activeRules){ if(patches[r.id]){ Object.assign(base,patches[r.id]); base.regras_aplicadas.push(r.id);} }
+  return base;
+}
+
+async function runLive(){
+  if(S.busy) return; S.busy=true;
+  const key=runKey(); const blocos=S.live.blocos; const out=[];
+  S.runs[key]={versao_regras:key, regras:clone(S.activeRules), modo:S.mode, gerado_em:new Date().toISOString(), resultados:out};
+  $("#runLive").disabled=true; $("#dlLive").disabled=true;
+  renderBlocks(); renderTimeline();
+  for(let i=0;i<blocos.length;i++){
+    const b=blocos[i]; setOut(b.id,`<div class="out loading">Analisando bloco ${esc(b.timestamp)}…</div>`,true);
+    try{
+      let r, meta, raw;
+      if(S.mode==="demo"){ await sleep(350); r=demoResult(b); meta="exemplo pré-escrito"; raw=null; }
+      else{
+        const payload={bloco_atual:{timestamp:b.timestamp,duracao_s:b.duracao_s,variacao_audiencia:b.variacao_audiencia,transcricao_audio:b.transcricao_audio,mensagens_chat:b.mensagens_chat},
+                       bloco_anterior_transcricao: i>0?blocos[i-1].transcricao_audio:null};
+        const resp=await callLLM(currentF1Prompt(), JSON.stringify(payload,null,2), `Fluxo 1 · ${b.timestamp} · regras ${key}`);
+        r=resp.json; meta=resp.meta; raw=resp.raw;
+      }
+      const item={id:b.id,timestamp:b.timestamp,...r,_fonte:S.mode,_meta:meta};
+      out.push(item); setOut(b.id, renderResult(item, raw));
+    }catch(err){
+      out.push({id:b.id,timestamp:b.timestamp,erro:String(err.message||err)});
+      setOut(b.id,`<div class="err">Erro: ${esc(err.message||err)}</div>`);
+    }
+    renderTimeline();
+  }
+  S.busy=false; $("#runLive").disabled=false; $("#dlLive").disabled=false;
+  renderCompare(); toast("Transmissão processada");
+}
+
+function setOut(id,html,loading){const el=document.getElementById("out-"+id); if(!el) return; el.className="panel out"+(loading?" loading":""); el.innerHTML=html;}
+
+function renderResult(r, raw){
+  if(r.erro) return `<div class="err">${esc(r.erro)}</div>`;
+  const sem=r.semaforo_janela||"";
+  const comp=r.alerta_compliance||{};
+  const hook=r.sugestao_gancho && r.sugestao_gancho!=="null" ? `<div class="hook">“${esc(r.sugestao_gancho)}”</div>` : `<div class="hook none">Sem sugestão de corte</div>`;
+  const src = r._fonte==="real" ? `<span class="src real">IA real · ${esc(r._meta)}</span>` : `<span class="src demo">Demonstração · exemplo pré-escrito</span>`;
+  const clean={...r}; delete clean._fonte; delete clean._meta;
+  return `
+    <div class="head">
+      <span class="pill p-${esc(r.potencial_corte)}">Corte ${esc(r.potencial_corte)}</span>
+      <span class="cat">${esc(r.categoria)}</span>
+      <span class="sent">chat: ${esc(r.sentimento_chat)}</span>
+      ${src}
+    </div>
+    ${hook}
+    <div class="why">${esc(r.motivo_reacao)}</div>
+    <div class="sem">
+      <div class="light"><i class="r ${sem==="Vermelho"?"on":""}"></i><i class="a ${sem==="Amarelo"?"on":""}"></i><i class="g ${sem==="Verde"?"on":""}"></i></div>
+      <div><b>Janela de marca: ${esc(sem)}</b><span class="small" style="color:#c5d0dc">${esc(r.justificativa_semaforo)}</span></div>
+    </div>
+    <div class="comp ${comp.ativo?"on":"off"}">${comp.ativo?"⚠ Alerta de compliance: "+esc(comp.motivo):"✓ Sem alerta de compliance"}</div>
+    ${(r.regras_aplicadas||[]).length?`<div class="rulesapplied">Regras aplicadas: ${esc(r.regras_aplicadas.join(", "))}</div>`:""}
+    <details class="raw"><summary>Ver saída em JSON${raw?" e resposta bruta":""}</summary><pre>${esc(JSON.stringify(clean,null,2))}</pre>${raw?`<div class="label">Resposta bruta da IA</div><pre>${esc(raw)}</pre>`:""}</details>`;
+}
+
+function renderBlocks(){
+  $("#matchName").textContent=S.live.partida||"Transmissão";
+  const run=S.runs[runKey()];
+  $("#blocks").innerHTML=S.live.blocos.map(b=>{
+    const v=String(b.variacao_audiencia||""); const up=!v.trim().startsWith("-");
+    const res=run?.resultados?.find(x=>x.id===b.id);
+    return `<div class="row">
+      <div class="panel in">
+        <div class="head"><span class="tsbig">${esc(b.timestamp)}</span><span class="small">${esc(b.duracao_s)}s</span><span class="aud ${up?"up":"down"}">audiência ${esc(v)}</span><span class="small" style="margin-left:auto">ENTRADA · ${esc(b.id)}</span></div>
+        <div class="label">Transcrição do áudio</div><div class="transc">${esc(b.transcricao_audio)}</div>
+        <div class="label">Amostra do chat</div><div class="chat">${(b.mensagens_chat||[]).map(m=>`<span>${esc(m)}</span>`).join("")}</div>
+      </div>
+      <div class="panel out ${res?"":"empty"}" id="out-${esc(b.id)}">${res?renderResult(res):"Saída da IA aparece aqui"}</div>
+    </div>`}).join("");
+}
+
+function renderTimeline(){
+  const run=S.runs[runKey()];
+  $("#timeline").innerHTML=S.live.blocos.map(b=>{
+    const r=run?.resultados?.find(x=>x.id===b.id)||{};
+    return `<div class="tseg"><div class="ts">${esc(b.timestamp)}</div><div class="bar ${esc(r.semaforo_janela||"")}"></div><div class="cut ${esc(r.potencial_corte||"")}">${r.potencial_corte?esc(r.potencial_corte.toUpperCase()):"·"}</div></div>`}).join("");
+}
+
+function renderRulesBadge(){
+  const b=$("#rulesBadge");
+  if(S.activeRules.length){b.className="badge rules-on";b.innerHTML=`Regras editoriais: <b>v1 · ${S.activeRules.map(r=>r.id).join(", ")}</b>`;}
+  else{b.className="badge";b.innerHTML=`Regras editoriais: <b>nenhuma (v0)</b>`;}
+  $("#runLive").textContent = S.activeRules.length? "▶ Processar próxima live (com regras)" : "▶ Processar transmissão";
+  $("#promptF1").textContent=currentF1Prompt();
+}
+
+function renderCompare(){
+  const a=S.runs.v0, b=S.runs.v1;
+  if(!a||!b){$("#compareWrap").style.display="none";return}
+  $("#compareWrap").style.display="block";
+  const rows=S.live.blocos.map(bl=>{
+    const x=a.resultados.find(r=>r.id===bl.id)||{}, y=b.resultados.find(r=>r.id===bl.id)||{};
+    const pc=x.potencial_corte!==y.potencial_corte, gc=(x.sugestao_gancho||"")!==(y.sugestao_gancho||"");
+    return `<tr><td class="mono">${esc(bl.timestamp)}</td><td>${esc(y.categoria||x.categoria)}</td>
+      <td class="${pc?"chg":""}">${esc(x.potencial_corte)} → ${esc(y.potencial_corte)}</td>
+      <td>${esc(x.sugestao_gancho||"—")}</td><td class="${gc?"chg":""}">${esc(y.sugestao_gancho||"—")}</td>
+      <td class="mono">${esc((y.regras_aplicadas||[]).join(", ")||"—")}</td></tr>`}).join("");
+  $("#compare").innerHTML=`<div style="overflow:auto"><table><tr><th>Bloco</th><th>Categoria</th><th>Potencial v0 → v1</th><th>Gancho v0</th><th>Gancho v1</th><th>Regras</th></tr>${rows}</table></div>`;
+}
+
+/* =========================================================
+   7. FLUXO 2 · RETROALIMENTAÇÃO
+   ========================================================= */
+function fmt(n){return n==null?"—":Number(n).toLocaleString("pt-BR")}
+function renderHist(){
+  const c=S.hist.cortes||[];
+  $("#histTable").innerHTML=`<div class="small" style="margin-bottom:6px">${esc(S.hist.rodada||"")}</div><table>
+    <tr><th>Id</th><th>Tipo</th><th>Chat</th><th>Aud.</th><th>Editor</th><th style="text-align:right">Views</th><th style="text-align:right">Ret.</th><th style="text-align:right">Shares</th></tr>
+    ${c.map(x=>`<tr><td class="mono">${esc(x.id_corte)}</td><td>${esc(x.tipo_lance)}</td><td>${esc(x.sentimento_chat)}</td><td class="mono">${esc(x.variacao_audiencia)}</td>
+      <td class="${x.aprovado_editor==="Sim"?"yes":"no"}">${esc(x.aprovado_editor)}</td><td class="num">${fmt(x.views)}</td><td class="num">${x.retencao_pct==null?"—":esc(x.retencao_pct)+"%"}</td><td class="num">${fmt(x.compartilhamentos)}</td></tr>`).join("")}</table>`;
+}
+
+async function runFb(){
+  if(S.busy) return; S.busy=true; $("#runFb").disabled=true;
+  $("#fbOut").innerHTML=`<h3>Saída · padrões e regras propostas</h3><div class="out loading" style="color:var(--accent)">Analisando ${S.hist.cortes.length} cortes…</div>`;
+  try{
+    let r, meta, raw=null;
+    if(S.mode==="demo"){await sleep(700); r=clone(DEMO_FB); meta="Demonstração · exemplo pré-escrito";}
+    else{const resp=await callLLM(PROMPT_F2, JSON.stringify(S.hist,null,2), "Fluxo 2 · retroalimentação"); r=resp.json; raw=resp.raw; meta="IA real · "+resp.meta;}
+    S.fb={...r,_meta:meta,_raw:raw}; S.decisions={};
+    renderFb();
+  }catch(err){ $("#fbOut").innerHTML=`<h3>Saída</h3><div class="err">Erro: ${esc(err.message||err)}</div>`; }
+  S.busy=false; $("#runFb").disabled=false;
+}
+
+function renderFb(){
+  const f=S.fb; if(!f) return;
+  const real=!f._meta.startsWith("Demo");
+  const dec=S.decisions;
+  const decided=Object.keys(dec).length;
+  $("#fbOut").innerHTML=`
+    <div class="head" style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><h3 style="margin:0">Saída · padrões e regras propostas</h3><span class="src ${real?"real":"demo"}">${esc(f._meta)}</span></div>
+    <div class="label">Padrões identificados</div>
+    ${(f.padroes||[]).map(p=>`<div class="pattern">${esc(p.padrao)}<div class="ev">Evidência: ${esc(p.evidencia)}</div></div>`).join("")}
+    <div class="label" style="margin-top:14px">Regras propostas · aprovação do editor (human-in-the-loop)</div>
+    ${(f.regras||[]).map(r=>`<div class="rule ${dec[r.id]||""}">
+        <div><span class="rid">${esc(r.id)}</span>${esc(r.regra)}</div>
+        <div class="meta">Efeito: ${esc(r.efeito_no_radar)} · Evidência: ${esc(r.evidencia)}</div>
+        <div class="meta">Risco: ${esc(r.risco)}</div>
+        <div class="acts"><button class="ok ${dec[r.id]==="ok"?"on":""}" data-rid="${esc(r.id)}" data-d="ok">✓ Aprovar</button><button class="no ${dec[r.id]==="no"?"on":""}" data-rid="${esc(r.id)}" data-d="no">✕ Rejeitar</button></div>
+      </div>`).join("")}
+    ${(f.alertas||[]).map(a=>`<div class="alertbox">⚠ ${esc(a)}</div>`).join("")}
+    <div class="toolbar" style="margin-top:12px">
+      <button class="btn primary" id="confirmRules" ${decided?"":"disabled"}>Confirmar e aplicar na próxima live</button>
+      <button class="btn" id="dlRules">Baixar regras (JSON)</button>
+    </div>
+    <div class="hitl" id="hitlLog">${esc(hitlText())}</div>
+    ${f._raw?`<details class="raw"><summary>Ver resposta bruta da IA</summary><pre>${esc(f._raw)}</pre></details>`:""}`;
+  document.querySelectorAll(".rule .acts button").forEach(b=>b.onclick=()=>{S.decisions[b.dataset.rid]=b.dataset.d;renderFb();});
+  $("#confirmRules").onclick=confirmRules;
+  $("#dlRules").onclick=()=>download("regras_editoriais.json",{gerado_em:new Date().toISOString(),fonte:f._meta,regras:(f.regras||[]).map(r=>({...r,decisao_editor:S.decisions[r.id]==="ok"?"aprovada":S.decisions[r.id]==="no"?"rejeitada":"pendente"}))});
+}
+function hitlText(){
+  const f=S.fb; if(!f) return "";
+  const lines=["$ aprovar regras? (s/n)"];
+  for(const r of f.regras||[]){const d=S.decisions[r.id]; lines.push(`  ${r.id} → ${d==="ok"?"s  (aprovada)":d==="no"?"n  (rejeitada)":"…  (aguardando editor)"}`);}
+  if(S.activeRules.length) lines.push(`\n✓ Regras ativas para a próxima live: ${S.activeRules.map(r=>r.id).join(", ")}`);
+  return lines.join("\n");
+}
+function confirmRules(){
+  const f=S.fb; S.activeRules=(f.regras||[]).filter(r=>S.decisions[r.id]==="ok").map(r=>({id:r.id,regra:r.regra}));
+  S.runs.v1=null; renderRulesBadge(); renderFb(); renderBlocks(); renderTimeline(); renderCompare();
+  toast(S.activeRules.length?`${S.activeRules.length} regra(s) ativas · volte à aba ① e processe a próxima live`:"Nenhuma regra aprovada");
+}
+
+/* =========================================================
+   8. LOG, ABAS, CONFIGURAÇÃO
+   ========================================================= */
+function renderLogs(){
+  if(!S.logs.length){$("#logList").innerHTML=`<div class="small">Nenhuma chamada ainda. As chamadas aparecem aqui quando o modo “IA real” é usado.</div>`;return}
+  $("#logList").innerHTML=S.logs.slice().reverse().map(l=>`<details class="log"><summary><b>${esc(l.label)}</b> · <span class="small">${esc(l.provider)} · ${esc(l.model)} · ${(l.ms/1000).toFixed(1)}s · ${esc(l.quando)}</span></summary>
+    <div><div class="label">Entrou (mensagem do usuário)</div><pre>${esc(l.enviado)}</pre><div class="label">Saiu (resposta bruta)</div><pre>${esc(l.resposta_bruta)}</pre></div></details>`).join("");
+}
+
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.id===b.dataset.tab));
+});
+document.querySelectorAll("#modeSeg button").forEach(b=>b.onclick=()=>{
+  S.mode=b.dataset.mode;
+  document.querySelectorAll("#modeSeg button").forEach(x=>x.classList.toggle("on",x===b));
+  $("#cfgReal").classList.toggle("on",S.mode==="real");
+  $("#demoHint").style.display=S.mode==="demo"?"":"none";
+  $("#modeBadge").innerHTML=`Modo: <b>${S.mode==="demo"?"Demonstração":"IA real"}</b>`;
+});
+$("#provider").onchange=()=>{$("#model").value=DEFAULT_MODELS[$("#provider").value]};
+$("#model").value=DEFAULT_MODELS.anthropic;
+
+$("#runLive").onclick=runLive;
+$("#dlLive").onclick=()=>{const k=runKey(); if(S.runs[k]) download(`saida_ao_vivo_${k}.json`,S.runs[k]);};
+$("#runFb").onclick=runFb;
+$("#dlLog").onclick=()=>download("registro_de_testes.json",S.logs);
+
+function bindData(areaSel,errSel,fileSel,applySel,resetSel,getter,setter,sample,validate){
+  const area=$(areaSel); area.value=JSON.stringify(getter(),null,2);
+  $(applySel).onclick=()=>{try{const d=JSON.parse(area.value); validate(d); setter(d); $(errSel).textContent=""; toast("Dados aplicados");}catch(e){$(errSel).textContent="JSON inválido: "+e.message}};
+  $(resetSel).onclick=()=>{setter(clone(sample)); area.value=JSON.stringify(sample,null,2); $(errSel).textContent="";};
+  $(fileSel).onchange=e=>{const f=e.target.files[0]; if(!f) return; f.text().then(t=>{area.value=t; $(applySel).click();});};
+}
+bindData("#liveData","#liveErr","#fileLive","#applyLive","#resetLive",()=>S.live,d=>{S.live=d;S.runs={v0:null,v1:null};renderBlocks();renderTimeline();renderCompare();},SAMPLE_LIVE,
+  d=>{if(!Array.isArray(d.blocos)) throw new Error("faltou a lista 'blocos'"); d.blocos.forEach((b,i)=>{if(!b.id) b.id="B"+(i+1)})});
+bindData("#histData","#histErr","#fileHist","#applyHist","#resetHist",()=>S.hist,d=>{S.hist=d;renderHist();},SAMPLE_HIST,
+  d=>{if(!Array.isArray(d.cortes)) throw new Error("faltou a lista 'cortes'")});
+
+$("#promptF2").textContent=PROMPT_F2;
+renderRulesBadge(); renderBlocks(); renderTimeline(); renderHist(); renderLogs();
+</script>
+</body>
+</html>
